@@ -4,9 +4,40 @@ Run standalone: python data_feeds.py
 """
 
 import time
+import json
 from datetime import datetime, timedelta
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
-import requests
+try:
+    import requests
+except ImportError:
+    class _CompatResponse:
+        def __init__(self, payload, status_code):
+            self._payload = payload
+            self.status_code = status_code
+
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise HTTPError(None, self.status_code, "HTTP error", None, None)
+
+        def json(self):
+            return json.loads(self._payload.decode("utf-8"))
+
+    class _RequestsCompat:
+        @staticmethod
+        def get(url, headers=None, timeout=10):
+            request = Request(url, headers=headers or {})
+            try:
+                with urlopen(request, timeout=timeout) as response:
+                    return _CompatResponse(response.read(), response.status)
+            except HTTPError as exc:
+                payload = exc.read() if exc.fp else b"{}"
+                return _CompatResponse(payload, exc.code)
+            except URLError:
+                raise
+
+    requests = _RequestsCompat()
 
 THAMES_URL = (
     "https://environment.data.gov.uk/flood-monitoring/id/measures/"
