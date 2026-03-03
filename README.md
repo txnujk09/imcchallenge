@@ -1,6 +1,6 @@
 # IMC Algothon IMCity Challenge — Team SSTD
 
-**+279,454 raw PnL | +965,068 scored PnL | Top 8 finish**
+**+279,454 raw PnL | +965,068 scored PnL | Top 10 finish**
 
 A fully automated algorithmic trading bot built in Python for the IMC Algothon IMCity London Challenge (Feb 28 – Mar 1 2026). Traded 8 products on a live exchange over 24 hours, anchored to real-time fair values computed from external London data feeds.
 
